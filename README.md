@@ -1,82 +1,38 @@
-🚀 Fluxo de Captura e Enriquecimento de Leads com n8n
-Este repositório contém um fluxo de trabalho (workflow) construído na plataforma de automação n8n. O objetivo principal deste fluxo é capturar dados de leads enviados através de um formulário, enriquecer essas informações usando a API da Apify e, por fim, salvar os dados consolidados em uma planilha do Google Sheets.
+# 🚀 Captador de Leads com n8n + Apify
 
-✨ Visão Geral do Fluxo
-O processo é ideal para equipes de marketing e vendas que desejam automatizar a coleta de leads e garantir que os dados sejam o mais completos possível antes de qualquer contato.
+Workflow do [n8n](https://n8n.io) que gera listas de leads a partir do **Google Maps**. Você informa um **nicho** (ex.: arquiteto, clínica de estética) e uma **localização** (ex.: São Paulo) em um formulário; o fluxo busca as empresas com a Apify e grava os resultados em uma planilha do **Google Sheets**.
 
-(Nota: Substitua o link acima pelo link da sua imagem no repositório, se desejar)
+Ideal para equipes de marketing e vendas que querem montar listas de prospecção sem trabalho manual.
 
-⚙️ Detalhamento do Fluxo
-O workflow é composto por 5 etapas principais:
+<img width="1478" height="538" alt="Visão geral do workflow" src="https://github.com/user-attachments/assets/e7c81c55-7acd-4e86-8ae0-2f840a452b0c" />
 
-On form submission (Gatilho):
+## ⚙️ Como o fluxo funciona
 
-Tipo: Webhook.
+| # | Nó | Tipo | O que faz |
+|---|---|---|---|
+| 1 | **On form submission** | Form Trigger | Formulário "Captador de Leads" com os campos **Nicho** e **Localização** |
+| 2 | **Dados** | Set | Prepara `niche`, `city` e a aba da planilha onde os dados serão gravados |
+| 3 | **Buscar Apify** | HTTP Request | Executa o actor [`compass/google-maps-extractor`](https://apify.com/compass/google-maps-extractor) e recebe até 30 empresas por busca |
+| 4 | **Edit Fields** | Set | Organiza cada resultado em: Hora da Busca, Nome, Categoria, Local, Bairro, Telefone e Url |
+| 5 | **Gravar** | Google Sheets | Adiciona uma linha por empresa na planilha |
 
-Função: O fluxo é iniciado sempre que um novo formulário é preenchido e enviado. Este gatilho gera uma URL única que deve ser configurada no seu serviço de formulários (ex: Webflow, Typeform, JotForm, formulário HTML próprio).
+<img width="710" height="946" alt="Formulário do captador" src="https://github.com/user-attachments/assets/2bd8207f-0f24-435e-935b-5e903edba420" />
 
-Dados (Nó Manual):
+## 🔧 Pré-requisitos
 
-Tipo: Set / Edit Fields.
+- Uma instância do n8n (n8n Cloud ou auto-hospedada)
+- Uma conta na [Apify](https://apify.com) com token de API
+- Uma conta Google com credencial do Google Sheets configurada no n8n
 
-Função: Este nó é usado para preparar os dados recebidos do formulário. Pode ser utilizado para renomear campos, extrair informações específicas (como o domínio de um e-mail) ou definir valores estáticos que serão usados nas etapas seguintes.
+## 🚀 Como usar
 
-Buscar Apify (Nó de Requisição HTTP):
+1. **Importe o workflow:** no n8n, vá em *Workflows → Import from File* e selecione [`Captador de leads.json`](./Captador%20de%20leads.json).
+2. **Configure a Apify:** no nó **Buscar Apify**, troque `SUA_CHAVE_APIFY` na URL pelo seu token (ou use uma credencial *Query Auth* do n8n, o que é mais seguro).
+3. **Configure o Google Sheets:** no nó **Gravar**, selecione sua credencial, a planilha e a aba. A planilha precisa das colunas `Hora da Busca`, `Nome`, `Categoria`, `Local`, `Bairro`, `Telefone` e `Url`.
+4. **Ative o workflow** e abra a URL do formulário gerada pelo primeiro nó.
 
-Tipo: HTTP Request.
+<img width="1896" height="534" alt="Resultado na planilha" src="https://github.com/user-attachments/assets/e827f714-11e3-4516-a0fa-10bdecf4b855" />
 
-Função: O coração do enriquecimento. Este nó faz uma chamada GET para a API da Apify. Ele provavelmente envia um dado chave do lead (como o nome da empresa ou o domínio do site) para um "Actor" da Apify, que por sua vez busca informações públicas adicionais, como setor, número de funcionários, localização, tecnologias utilizadas, etc.
+## 🔒 Segurança
 
-Edit Fields (Nó Manual):
-
-Tipo: Set / Edit Fields.
-
-Função: Após receber a resposta da Apify, este nó organiza e formata os novos dados. Ele extrai as informações relevantes do objeto JSON retornado pela API e as combina com os dados originais do formulário, preparando um conjunto de dados limpo e completo.
-
-Gravar (Nó do Google Sheets):
-
-Tipo: Google Sheets.
-
-Função: A etapa final. Este nó se conecta à sua conta do Google e adiciona uma nova linha (append: sheet) na planilha designada. Cada coluna da planilha é preenchida com os dados do lead, tanto os originais quanto os enriquecidos pela Apify.
-
-🔧 Pré-requisitos
-Para utilizar este fluxo, você precisará de:
-
-Uma instância do n8n (seja no n8n.cloud ou auto-hospedada).
-
-Uma conta na Apify com um token de API.
-
-Uma conta do Google com as credenciais de API configuradas no n8n para acesso ao Google Sheets.
-
-Um formulário web configurado para enviar dados via webhook.
-
-🚀 Como Configurar
-Importe o Fluxo: Copie o código JSON do workflow e importe-o para a sua instância do n8n.
-
-Configure o Gatilho (Webhook): Ative o fluxo e copie a URL de webhook gerada no primeiro nó. Cole essa URL na configuração do seu serviço de formulário.
-
-Configure o Nó "Buscar Apify":
-
-Insira seu token da API da Apify nas credenciais do nó de Requisição HTTP (geralmente em "Authentication" > "Header Auth").
-
-Ajuste a URL para corresponder ao "Actor" específico que você deseja executar.
-
-Mapeie o dado que será usado na busca (ex: {{ $json.body.company_domain }}).
-
-Configure o Nó "Google Sheets":
-
-Autentique sua conta do Google.
-
-Selecione o "Spreadsheet ID" (ID da Planilha) e o "Sheet Name" (Nome da Aba).
-
-Mapeie os campos dos nós anteriores para as colunas correspondentes da sua planilha.
-
-Ative o Workflow: Salve as alterações e ative o fluxo no botão superior.
-
-
-<img width="1478" height="538" alt="captador de leads foto 1" src="https://github.com/user-attachments/assets/e7c81c55-7acd-4e86-8ae0-2f840a452b0c" />
-<img width="710" height="946" alt="captador de leads foto 2" src="https://github.com/user-attachments/assets/2bd8207f-0f24-435e-935b-5e903edba420" />
-<img width="1896" height="534" alt="captador de leads foto 3" src="https://github.com/user-attachments/assets/e827f714-11e3-4516-a0fa-10bdecf4b855" />
-
-
-
+Nunca publique o workflow com tokens reais. Antes de exportar, remova as chaves das URLs e prefira guardar segredos nas **Credentials** do n8n.

@@ -37,7 +37,7 @@
     },
     {
       "parameters": {
-        "url": "https://api.apify.com/v2/acts/compass~google-maps-extractor/run-sync-get-dataset-items?SUA_CHAVE,
+        "url": "https://api.apify.com/v2/acts/compass~google-maps-extractor/run-sync-get-dataset-items?token=SUA_CHAVE_APIFY",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n    \"city\": \"{{ $json.city }}\",\n    \"countryCode\": \"br\",\n    \"language\": \"pt-BR\",\n    \"locationQuery\": \"{{ $json.city }}\",\n    \"maxCrawledPlacesPerSearch\": 30,\n    \"searchStringsArray\": [\n        \"{{ $json.niche }}\"\n    ],\n    \"skipClosedPlaces\": false\n}",
